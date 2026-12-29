@@ -1,7 +1,7 @@
 // M0: node desktop/scripts/test-m0.mjs start|sample|signatures
 import path from 'node:path';
 import { App, freshFolder, later, place, until } from './driver.mjs';
-import { decompile, functionNames, openFunction, openSample, pick, samples } from './work.mjs';
+import { decompile, functionNames, openFunction, openSample, pick, reach, samples } from './work.mjs';
 
 const checks = {
   async start() {
@@ -15,7 +15,7 @@ const checks = {
       console.log(`start ${round}: ${usable} ms`, JSON.stringify(state));
       if (round === 1) {
         await app.page.screenshot('m0', 'start');
-        console.log('network:', await app.page.run(() => fetch('https://example.com/', { mode: 'no-cors' }).then(() => 'REACHED', error => 'blocked, ' + error.message)));
+        console.log('network:', await reach(app.page));
       }
       await app.stop();
     }

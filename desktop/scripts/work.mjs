@@ -17,6 +17,10 @@ export async function samples() {
   return folder;
 }
 
+// Asks an address that allows every page to read it. Isolation would block others even with a network.
+export const reach = page => page.run(() => fetch('https://raw.githubusercontent.com/IndAlok/rzweb/main/engine.json', { cache: 'no-store' })
+  .then(({ status }) => 'reached, ' + status, error => 'blocked, ' + error.message));
+
 export const entered = (page, name, limit = 60000) => page.waitFor(name => {
   const tab = [...document.querySelectorAll('button[aria-pressed="true"][title]')].find(node => node.title.split('\n')[0] === name);
   return !!tab && /^0x/.test(document.querySelector('[aria-label="Go to virtual address"]')?.placeholder ?? '');

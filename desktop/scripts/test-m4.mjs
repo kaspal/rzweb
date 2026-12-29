@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { desktop } from './common.mjs';
 import { expect, freshFolder, later, place, suite, until } from './driver.mjs';
-import { decompile, openFunction, openSample } from './work.mjs';
+import { decompile, openFunction, openSample, reach } from './work.mjs';
 
 const { version } = JSON.parse(readFileSync(path.join(desktop, 'tauri.conf.json'), 'utf8'));
 
@@ -34,6 +34,19 @@ await suite('m4', {
     }
     await page.screenshot('m4', 'licenses');
     note(text.split('\n').filter(line => /commit/.test(line)).map(line => line.trim()).join(' | '));
+  },
+
+  // The switch against background requests must not cut off what the user asks for.
+  async online({ start, note }) {
+    const app = await start(await place(await freshFolder()), { network: true });
+    await app.ready();
+    const online = await reach(app.page);
+    await app.stop();
+    const cut = await start(await place(await freshFolder()));
+    await cut.ready();
+    const offline = await reach(cut.page);
+    expect(online === 'reached, 200' && offline.startsWith('blocked'), `with network: ${online}, without: ${offline}`);
+    note(`with network: ${online}. As the other tests run: ${offline}`);
   },
 
   // Records every address that the page and WebView2 ask for while someone works with the sample.

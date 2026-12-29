@@ -63,5 +63,5 @@ A fork of RzWeb that adds one self-contained Windows `.exe`. RzWeb is a React an
 | `cargo build --release` in `desktop/` | The `.exe`: `desktop/target/release/rzweb-desktop.exe` |
 | `node desktop/scripts/check.mjs` | Every check at once: types, lint, upstream's tests against the known failures on Windows (`desktop/spec/baseline-failures.txt`), and `cargo fmt`, `clippy` and `test`. `--no-page` leaves out upstream's tests |
 | `node desktop/scripts/test-m0.mjs start\|sample\|signatures` | Drives the release `.exe`, without network and with its own data folder |
-| `node desktop/scripts/test-m1.mjs [name ...]` and so on | The checks of each later milestone, all or by name, the same way |
+| `node desktop/scripts/test-m1.mjs [name ...]` and so on | The checks of each later milestone, all or by name, the same way. `RZWEB_EXE` names the exact file to test, `RZWEB_EARLIER_EXE` another build for `test-m3.mjs builds` |
 | `npm run typecheck`, `npm run lint`, `npm test` | Upstream's checks |
