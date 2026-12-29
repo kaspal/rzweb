@@ -83,7 +83,7 @@ export function AssistantSettings() {
     return { text: `${setup!.model.name} answers after ${((performance.now() - began) / 1000).toFixed(1)} s${answer.usage ? `, ${usedText(answer.usage)}` : ''}.`, detail: answer.reply.text.trim() };
   });
 
-  const signsIn = provider === 'openrouter' && canSignIn();
+  const signsIn = provider === 'openrouter' && canSignIn() && !import.meta.env.VITE_RZWEB_DESKTOP;
   const [signIn, setSignIn] = useState(begun);
   const takeCode = useRef<(from: SignIn, code: string | null) => Promise<void>>(undefined);
   takeCode.current = (from, code) => run('sign-in', async signal => {

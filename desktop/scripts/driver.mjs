@@ -1,10 +1,11 @@
 // Starts a copy of the .exe and drives its page through WebView2's remote debugging.
 // The debugging port comes from the environment of this test only. The app never opens one.
-import { execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { desktop, repo } from './common.mjs';
 
 export const later = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -171,6 +172,22 @@ export class App {
     return JSON.parse(execFileSync('powershell', ['-NoProfile', '-Command', script], { encoding: 'utf8' }));
   }
 
+  async #dialogs(...args) {
+    const { stdout } = await promisify(execFile)('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(desktop, 'scripts', 'dialog.ps1'), '-OfProcess', String(this.process.pid), ...args], { encoding: 'utf8' });
+    return JSON.parse(stdout.trim() || '[]');
+  }
+
+  // Waits for a native dialog whose text or title has the words.
+  dialog(words, limit) {
+    return until(async () => (await this.#dialogs()).find(({ title, text }) => `${title} ${text}`.includes(words)), `a dialog with "${words}"`, limit);
+  }
+  dialogs() { return this.#dialogs(); }
+  // Buttons: 1 is OK or Save, 2 is Cancel, 6 is Yes, 7 is No.
+  answer(button, file) { return this.#dialogs('-Action', 'answer', '-Button', String(button), ...file ? ['-File', file] : []); }
+  titles() { return this.#dialogs('-Action', 'windows'); }
+  // The same as a click on the X of the window.
+  closeWindow(title) { return this.#dialogs('-Action', 'close', '-File', title); }
+
   // Ends only the program that this test started, with its own child processes.
   async stop() {
     this.page?.close();
@@ -180,4 +197,33 @@ export class App {
     }
     await later(300);
   }
+}
+
+export function expect(ok, message) {
+  if (!ok) throw new Error(message);
+}
+
+// Runs the checks named on the command line, or all, a few at a time. Each starts its own copy of the app.
+export async function suite(milestone, checks, most = 4) {
+  const names = process.argv.slice(2);
+  const queue = Object.entries(checks).filter(([name]) => !names.length || names.includes(name));
+  let bad = 0;
+  await Promise.all(Array.from({ length: most }, async () => {
+    for (let next; (next = queue.shift());) {
+      const [name, check] = next, apps = [], notes = [], start = performance.now();
+      let state = 'ok';
+      const tools = {
+        note: text => notes.push(text),
+        async start(...args) { const app = await App.start(...args); apps.push(app); return app; },
+      };
+      try { await check(tools); } catch (error) {
+        bad++;
+        state = 'FAILED ' + error.message;
+        for (const [i, app] of apps.entries()) await app.page?.screenshot(milestone, `failed-${name}-${i}`).catch(() => {});
+      }
+      for (const app of apps) await app.stop();
+      console.log(`${milestone} ${name}: ${state} (${((performance.now() - start) / 1000).toFixed(1)} s)${notes.map(text => '\n    ' + text).join('')}`);
+    }
+  }));
+  process.exitCode = bad ? 1 : 0;
 }

@@ -67,7 +67,7 @@ export function InstallationSettings(props: Props) {
   if (!PROD) return null;
   return (
     <>
-      {VITE_RZWEB_OFFLINE && ('serviceWorker' in navigator ? <OfflineState {...props} /> : (
+      {VITE_RZWEB_OFFLINE && !import.meta.env.VITE_RZWEB_DESKTOP && ('serviceWorker' in navigator ? <OfflineState {...props} /> : (
         <SettingRow label="Offline installation" hint={(window.isSecureContext
           ? 'Not possible here, for example because the window is private.' : 'Not possible without HTTPS.') + ' The app needs its server to open.'}>{null}</SettingRow>
       ))}

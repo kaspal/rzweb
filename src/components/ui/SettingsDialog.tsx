@@ -278,7 +278,7 @@ function OpenSettings({ project }: SettingsProps) {
                 checked={settings.openWritable} usual={usual.openWritable} onChange={settings.setOpenWritable} />
               <Switch {...setting('io-cache')}
                 checked={settings.ioCache} usual={usual.ioCache} onChange={settings.setIoCache} />
-              {versions.length > 0 && (
+              {versions.length > 0 && !import.meta.env.VITE_RZWEB_DESKTOP && (
                 <SettingRow label="Offline installation" hint={versions.join(', ')}>
                   <div className="flex flex-wrap justify-end gap-2">
                     {import.meta.env.VITE_RIZIN_MANIFEST_SHA256 && (

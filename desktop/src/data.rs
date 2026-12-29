@@ -6,12 +6,42 @@ use std::path::{Path, PathBuf};
 const MARKER: &str = "portable.txt";
 const PORTABLE_FOLDER: &str = "RzWebDesktop-data";
 
-/// The folder of a program in `program_folder`, given the user's own data folder.
-pub fn folder(program_folder: &Path, local_data: &Path, identifier: &str) -> PathBuf {
-    if program_folder.join(MARKER).is_file() {
-        program_folder.join(PORTABLE_FOLDER)
+pub struct Data {
+    pub folder: PathBuf,
+    pub portable: bool,
+}
+
+/// The data of a program in `beside`, given the user's own data folder.
+pub fn locate(beside: &Path, local: &Path, identifier: &str) -> Data {
+    let portable = beside.join(MARKER).is_file();
+    let folder = if portable {
+        beside.join(PORTABLE_FOLDER)
     } else {
-        local_data.join(identifier)
+        local.join(identifier)
+    };
+    Data { folder, portable }
+}
+
+impl Data {
+    /// Creates the folder and writes to it once. WebView2 would only fail later, without saying why.
+    pub fn prepare(&self) -> std::io::Result<()> {
+        std::fs::create_dir_all(&self.folder)?;
+        let probe = self.folder.join(format!("write-{}", std::process::id()));
+        std::fs::write(&probe, "")?;
+        std::fs::remove_file(probe)
+    }
+
+    /// The name under which a second launch finds the first. Each portable folder is an app of its own.
+    pub fn instance(&self, identifier: &str) -> String {
+        if !self.portable {
+            return identifier.into();
+        }
+        // FNV-1a, which stays the same in every build.
+        let path = self.folder.to_string_lossy().to_lowercase();
+        let hash = path.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+            (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
+        });
+        format!("{identifier}.{hash:016x}")
     }
 }
 
@@ -24,12 +54,29 @@ mod tests {
         let beside = std::env::temp_dir().join(format!("rzweb-data-{}", std::process::id()));
         std::fs::create_dir_all(&beside).unwrap();
         let local = Path::new("C:/local");
-        assert_eq!(folder(&beside, local, "an.app"), local.join("an.app"));
+
+        let usual = locate(&beside, local, "an.app");
+        assert_eq!(usual.folder, local.join("an.app"));
+        assert_eq!(usual.instance("an.app"), "an.app");
+
         std::fs::write(beside.join(MARKER), "").unwrap();
-        assert_eq!(
-            folder(&beside, local, "an.app"),
-            beside.join(PORTABLE_FOLDER)
-        );
+        let portable = locate(&beside, local, "an.app");
+        assert_eq!(portable.folder, beside.join(PORTABLE_FOLDER));
+        assert_ne!(portable.instance("an.app"), "an.app");
+        portable.prepare().unwrap();
+        assert_eq!(std::fs::read_dir(&portable.folder).unwrap().count(), 0);
         std::fs::remove_dir_all(&beside).unwrap();
+    }
+
+    #[test]
+    fn a_folder_that_cannot_exist_is_an_error() {
+        let file = std::env::temp_dir().join(format!("rzweb-file-{}", std::process::id()));
+        std::fs::write(&file, "").unwrap();
+        let data = Data {
+            folder: file.join("inside"),
+            portable: true,
+        };
+        assert!(data.prepare().is_err());
+        std::fs::remove_file(file).unwrap();
     }
 }
