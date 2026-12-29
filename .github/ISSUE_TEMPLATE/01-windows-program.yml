@@ -1,0 +1,58 @@
+name: Problem with the Windows program
+description: Report a problem with RzWeb Desktop, the .exe of this fork
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is for RzWeb Desktop. If the same happens at https://rizin.pages.dev in a browser, please report it to RzWeb instead.
+        Vulnerabilities go through [private reporting](https://github.com/kaspal/rzweb/security/advisories/new), not here.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead. Copy the text of any message.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start the program
+        2. Open a file (type and size)
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of RzWeb Desktop
+      description: In the file's Properties, under Details.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press Windows+R and enter winver.
+      placeholder: Windows 11 25H2, build 26200
+    validations:
+      required: true
+  - type: input
+    id: webview2
+    attributes:
+      label: WebView2 version
+      description: In Windows Settings, under Apps, Installed apps, "Microsoft Edge WebView2 Runtime". Write "missing" if it is not there.
+    validations:
+      required: true
+  - type: dropdown
+    id: place
+    attributes:
+      label: Where are your projects?
+      options:
+        - In the user profile (default)
+        - Beside the program (portable.txt)
+    validations:
+      required: false

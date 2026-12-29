@@ -60,6 +60,7 @@ A fork of RzWeb that adds one self-contained Windows `.exe`. RzWeb is a React an
 | `node desktop/scripts/prepare-engine.mjs` | Downloads the engine that `engine.json` pins and arranges it for the offline build |
 | `node desktop/scripts/build-page.mjs` | The offline page, and its copy without the service worker |
 | `node desktop/scripts/pack-page.mjs` | Compresses that copy into the pack that the program embeds |
+| `node desktop/scripts/pack-source.mjs [commit]` | The source of everything inside the `.exe`, in one archive for the release, at the commit that the `.exe` was built from |
 | `cargo build --release` in `desktop/` | The `.exe`: `desktop/target/release/rzweb-desktop.exe` |
 | `node desktop/scripts/check.mjs` | Every check at once: types, lint, upstream's tests against the known failures on Windows (`desktop/spec/baseline-failures.txt`), and `cargo fmt`, `clippy` and `test`. `--no-page` leaves out upstream's tests |
 | `node desktop/scripts/test-m0.mjs start\|sample\|signatures` | Drives the release `.exe`, without network and with its own data folder |

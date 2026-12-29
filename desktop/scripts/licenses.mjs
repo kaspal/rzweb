@@ -81,7 +81,8 @@ Source code, at the exact versions of this program:
                  commit ${engine.commit}
                  which names the exact versions of Rizin and its plugins
 
-The source code is there at no charge. If an address does not work, ask in an
+The source code is there at no charge. The release of this program has all of it in
+one archive, RzWeb-Desktop-${version}-source.zip, with the exact versions. If an address does not work, ask in an
 issue of the first one.
 
 This list has three parts: the page, the Windows program, and the ${count} Rust

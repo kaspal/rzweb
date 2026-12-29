@@ -164,7 +164,7 @@ export default function HomePage() {
             <div className="grid grid-cols-1 content-start gap-4">
               <div>
                 <h1 ref={arrived() ? takeFocus : undefined} id="open-title" tabIndex={-1} className="text-2xl font-semibold outline-none">Open a binary</h1>
-                <p className="mt-1 max-w-[46ch] text-ink-2">RzWeb runs the Rizin engine inside this browser. Your files stay on this device.</p>
+                <p className="mt-1 max-w-[46ch] text-ink-2">{import.meta.env.VITE_RZWEB_DESKTOP ? 'The Rizin engine runs inside this program. Your files stay on this computer.' : 'RzWeb runs the Rizin engine inside this browser. Your files stay on this device.'}</p>
               </div>
               {invite && <div role="status" className="grid justify-items-start gap-2 border border-edge bg-sheet p-3">
                 <p><span className="font-semibold">An AI client wants to work on a file.</span> Open the file here, and the page asks whether to link it. If it is open in another tab already, choose “Link an AI client” in the Tools menu there and paste the link.</p>

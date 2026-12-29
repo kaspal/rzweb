@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { desktop } from './common.mjs';
+import { findTraces } from './paths.mjs';
 import { expect, freshFolder, later, place, suite, until } from './driver.mjs';
 import { decompile, openFunction, openSample, reach } from './work.mjs';
 
@@ -34,6 +35,30 @@ await suite('m4', {
     }
     await page.screenshot('m4', 'licenses');
     note(text.split('\n').filter(line => /commit/.test(line)).map(line => line.trim()).join(' | '));
+  },
+
+  // What the page says in a program, before and after it has started.
+  async texts({ start, note }) {
+    const app = await start(await place(await freshFolder()));
+    await app.ready();
+    const first = await app.page.run(async () => (await fetch('/index.html')).text());
+    const shown = await app.page.text();
+    for (const [where, text] of [['index.html', first], ['the start page', shown]]) {
+      expect(!/simafri|inside this browser|in this browser|the tab closes/i.test(text), `${where}: ${text}`);
+      expect(text.includes('The Rizin engine runs inside this program. Your files stay on this computer.'), where + ' lacks the sentence about the engine');
+    }
+    expect(shown.includes('keep nothing when the window closes'), 'the choice of a private workspace');
+    expect(shown.includes('Projects are saved on this computer.'), 'its hint');
+    const source = await app.page.run(() => [...document.querySelectorAll('footer a')].find(link => link.textContent === 'Source').href);
+    expect(source === 'https://github.com/kaspal/rzweb', source);
+    await app.page.screenshot('m4', 'start');
+    note('Source opens ' + source);
+  },
+
+  async traces({ note }) {
+    const found = await findTraces(await place(await freshFolder()));
+    expect(!found.length, found.join('\n'));
+    note('neither the account nor the home folder is named');
   },
 
   // The switch against background requests must not cut off what the user asks for.

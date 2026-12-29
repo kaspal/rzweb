@@ -1,3 +1,18 @@
+# RzWeb Desktop, the Windows program
+
+Please report vulnerabilities of the Windows program **privately**, through
+[GitHub private vulnerability reporting of this fork](https://github.com/kaspal/rzweb/security/advisories/new).
+Do not open a public issue.
+
+This covers what is in [`desktop/`](desktop/): the window around the page, how it
+opens and saves files, where it keeps projects, what it connects to, and the
+`.exe` files of this fork's releases. Fixes go into the latest release.
+
+A problem that RzWeb in the browser has as well belongs to RzWeb's authors. Their
+policy follows unchanged and covers the page and the engine.
+
+---
+
 # Security Policy
 
 ## Reporting a vulnerability

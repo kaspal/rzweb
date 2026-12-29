@@ -6,6 +6,7 @@ import { MEDIUM } from '@/lib/screens';
 import { getRizinVersion } from '@/lib/utils/version';
 import { RIZIN, SOURCE } from './homeMenus';
 
+const desktop = Boolean(import.meta.env.VITE_RZWEB_DESKTOP);
 const part = 'flex min-h-6 items-center px-3 hover:text-ink hover:underline focus-visible:-outline-offset-2 max-md:min-h-11 max-md:px-4';
 const outside = { target: '_blank', rel: 'noopener noreferrer' };
 
@@ -23,9 +24,9 @@ export function HomeFoot({ showOffline }: { showOffline: () => void }) {
       <div className="flex min-w-0 flex-1 items-center gap-2 px-3">
         <LastMessage above={!wide} />
       </div>
-      <a className={part + ' max-md:order-first max-md:w-full'} href="https://www.simafri.com/en/" {...outside}>Hosting sponsored by Simafri (managed VPS)</a>
+      {!import.meta.env.VITE_RZWEB_DESKTOP && <a className={part + ' max-md:order-first max-md:w-full'} href="https://www.simafri.com/en/" {...outside}>Hosting sponsored by Simafri (managed VPS)</a>}
       <a className={part + ' md:border-l md:border-rule md:font-mono'} href={RIZIN} {...outside} translate="no" title={version && 'Rizin ' + version}>rizin {version.replace(/ \([^)]*\)$/, '')}</a>
-      <a className={part + ' md:border-l md:border-rule'} href={SOURCE} {...outside} title="RzWeb on GitHub">Source</a>
+      <a className={part + ' md:border-l md:border-rule'} href={desktop ? 'https://github.com/kaspal/rzweb' : SOURCE} {...outside} title={desktop ? 'RzWeb Desktop on GitHub' : 'RzWeb on GitHub'}>Source</a>
     </footer>
   );
 }

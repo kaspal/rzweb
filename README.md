@@ -1,3 +1,17 @@
+# RzWeb Desktop
+
+This fork adds **RzWeb Desktop**: [RzWeb](https://github.com/IndAlok/rzweb) as one Windows program. The Rizin engine, the decompilers and the signatures are inside. It needs no installer, no admin rights and no network.
+
+**[Download](../../releases/latest)** · [How to use and build it](desktop/README.md) · [Changes](desktop/CHANGELOG.md)
+
+![RzWeb Desktop with the built-in sample: a function in the Ghidra decompiler](desktop/images/workbench.png)
+
+RzWeb's authors did not make this program. Please report its problems [here](../../issues/new/choose), not to them.
+
+---
+
+*From here on, this is the unchanged README of RzWeb. It describes the page in the browser.*
+
 <p align="center"><img src="public/icon-192.png" alt="" width="96" height="96"></p>
 <h1 align="center">RzWeb</h1>
 

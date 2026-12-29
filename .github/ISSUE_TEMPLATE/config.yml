@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Problem with the page or the engine
+    url: https://github.com/IndAlok/rzweb/issues/new/choose
+    about: If it also happens in the browser at rizin.pages.dev, report it to RzWeb's authors.
   - name: Community chat (Telegram)
     url: https://telegram.dog/rizinweb
     about: Questions, ideas, and general discussion.
