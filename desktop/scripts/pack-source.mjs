@@ -234,6 +234,7 @@ if (failed.length) throw new Error(`These could not be collected:\n${failed.join
 const table = (head, kind) => [head, head.map(() => '---'), ...rows[kind].sort((a, b) => kind === 'app' ? 0 : a[0].localeCompare(b[0]) || a[2].localeCompare(b[2]))]
   .map(cells => `| ${cells.join(' | ')} |`).join('\n');
 const { compiler } = manifest.provenance;
+const go = /\bgo1\.[\d.]*\d/.exec(readFileSync(path.join(plugins, 'goresym.json'), 'utf8'))[0];
 await fs.writeFile(path.join(out, 'SOURCES.md'), `# Source of RzWeb Desktop ${version}
 
 This archive holds the source of what is inside \`RzWeb-Desktop-${version}-x64.exe\`, at the exact versions. Each file was checked against the commit or digest that is pinned for it. Nothing in it was changed; the patches that the engine's build applies are in rzwasi, in \`patches/\`.
@@ -283,7 +284,7 @@ ${table(['Package', 'Address', 'Version', 'License'], 'npm')}
 These are tools, or libraries that come with them:
 
 - Emscripten ${compiler.version}, with its C and C++ libraries (MIT, NCSA, Apache-2.0 with LLVM exceptions): https://github.com/emscripten-core/emscripten/tree/${compiler.version}
-- The Go toolchain and standard library (BSD-3-Clause), at the version that rzwasi names: https://go.dev/dl/
+- The Go toolchain and standard library (BSD-3-Clause), ${go}: https://github.com/golang/go/tree/${go}
 - The Rust toolchain and standard library (MIT OR Apache-2.0): https://github.com/rust-lang/rust
 - The WebView2 loader, a small file by Microsoft that has no public source (BSD-3-Clause), from the Microsoft.Web.WebView2 SDK: https://www.nuget.org/packages/Microsoft.Web.WebView2
 - Microsoft's C runtime, which comes with Visual Studio's build tools.

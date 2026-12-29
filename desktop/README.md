@@ -6,7 +6,7 @@ This is a fork by other people than RzWeb's authors. Report problems of the Wind
 
 ## Run it
 
-1. Download `RzWeb-Desktop-1.0.0-x64.exe` and `SHA256SUMS.txt` from the [latest release](../../../releases/latest).
+1. Download `RzWeb-Desktop-1.0.0-x64.exe` and `SHA256SUMS.txt` from the [latest release](https://github.com/kaspal/rzweb/releases/latest).
 2. Compare the checksum in PowerShell: `Get-FileHash .\RzWeb-Desktop-1.0.0-x64.exe`
 3. Start the program. You may rename it.
 
