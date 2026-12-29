@@ -40,7 +40,7 @@ import { addressEntries, commandsOf, lastingMenus, paneEntries, settingCommands,
 import { Omnibar } from '@/components/shell/Omnibar';
 import { FirstLoad, OpenFailed, OpeningNext } from '@/components/shell/Opening';
 import { PaneHead } from '@/components/shell/PaneHead';
-import { Places, PlaceTabs } from '@/components/shell/Places';
+import { Places, PlaceTabs } from '@/components/shell/Places.tsx';
 import { recentPlaces } from '@/components/shell/places';
 import { Marks } from '@/components/shell/Marks';
 import { SmallBar } from '@/components/shell/SmallBar';

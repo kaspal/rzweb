@@ -28,7 +28,7 @@ A fork of RzWeb that adds one self-contained Windows `.exe`. RzWeb is a React an
 | Output | One `.exe` that runs without an installer or admin rights |
 | Contents | Page, engine, decompilers and signatures all inside. Only if that cannot be built, RetDec and the signatures move to one pack file beside the `.exe` |
 | WebView | The system's WebView2 Runtime. If it is missing, show a message with Microsoft's download link; install nothing silently |
-| Internal address | Chosen in M0 and frozen from then on, `useHttpsScheme` included. Projects are stored per address, so a change hides them all |
+| Internal address | `http://tauri.localhost`, with `useHttpsScheme` false. **Frozen** since M0: it is a secure context and isolated there. Projects are stored per address, so a change hides them all |
 | App identifier | `io.github.rzweb-desktop`. Frozen after M1, because it names the data folder |
 | Data | WebView data in the app's folder under `%LOCALAPPDATA%`. With a `portable.txt` beside the `.exe`, in `RzWebDesktop-data` beside it |
 | Second launch | Opens a new window in the running app and passes its file along |
@@ -54,10 +54,12 @@ A fork of RzWeb that adds one self-contained Windows `.exe`. RzWeb is a React an
 
 ## Commands
 
-M0 creates these and corrects this list.
-
 | Command | Does |
 | --- | --- |
 | `node desktop/scripts/prepare-engine.mjs` | Downloads the engine that `engine.json` pins and arranges it for the offline build |
-| `node desktop/scripts/build.mjs` | Page, checks and `.exe` in one go |
+| `node desktop/scripts/build-page.mjs` | The offline page, and its copy without the service worker |
+| `node desktop/scripts/pack-page.mjs` | Compresses that copy into the pack that the program embeds |
+| `cargo build --release` in `desktop/` | The `.exe`: `desktop/target/release/rzweb-desktop.exe` |
+| `node desktop/scripts/check.mjs` | Every check at once: types, lint, upstream's tests against the known failures on Windows (`desktop/spec/baseline-failures.txt`), and `cargo fmt`, `clippy` and `test`. `--no-page` leaves out upstream's tests |
+| `node desktop/scripts/test-m0.mjs start\|sample\|signatures` | Drives the release `.exe`, without network and with its own data folder |
 | `npm run typecheck`, `npm run lint`, `npm test` | Upstream's checks |

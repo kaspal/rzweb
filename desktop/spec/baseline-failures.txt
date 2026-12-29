@@ -1,0 +1,12 @@
+|unit| src/lib/__tests__/oldestBrowsers.test.ts > names every script that the oldest browsers cannot read
+|unit| src/lib/__tests__/workflows.test.ts > fuzz.yml can be read and names the engine of engine.json
+|unit| src/lib/__tests__/workflows.test.ts > measure.yml can be read and names the engine of engine.json
+|unit| src/lib/__tests__/workflows.test.ts > suites.yml can be read and names the engine of engine.json
+|unit| src/lib/rizin/__tests__/commandRows1.test.ts
+|unit| src/lib/rizin/__tests__/commandRows2.test.ts
+|unit| src/lib/rizin/__tests__/commandRows3.test.ts
+|unit| src/lib/rizin/__tests__/commandRows4.test.ts
+|unit| src/lib/rizin/__tests__/commands.test.ts
+|unit| src/lib/rizin/__tests__/containers.test.ts
+|unit| src/lib/rizin/__tests__/namedCommands.test.ts
+|unit| src/lib/rizin/__tests__/siteBuild.test.ts > ships the terms of every package that the app and its worker bundle
