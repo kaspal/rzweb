@@ -59,7 +59,7 @@ await suite('m2', {
     await analyze(first.page, 'harbour.elf');
     await until(async () => (await functionNames(first.page)).length > 3, 'functions');
     await first.page.kit();
-    await first.page.run(() => window.kit.command('Save project'));
+    await first.page.command('Save project');
     await first.dialog('Save as');
     const file = path.join(folder, 'mein projekt.rzwebprj');
     await first.answer(1, file);

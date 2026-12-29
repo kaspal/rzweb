@@ -47,7 +47,7 @@ await suite('m1', {
     await openSample(app.page);
     await until(async () => (await app.titles()).includes('harbour - RzWeb Desktop'), 'the title');
     for (const command of ['Save binary', 'Save project']) {
-      await app.page.run(name => window.kit.command(name), command);
+      await app.page.command(command);
       const { name } = await app.dialog('Save as', 15000);
       const target = path.join(folder, name);
       await app.answer(1, target);
@@ -60,7 +60,7 @@ await suite('m1', {
     const app = await start(await place(await freshFolder()));
     await app.ready();
     await app.page.kit();
-    await app.page.run(() => window.kit.command('Settings'));
+    await app.page.command('Settings');
     await app.page.waitFor(() => !!document.querySelector('[role=dialog]'), 'the settings');
     await app.page.run(async () => {
       for (const tab of document.querySelectorAll('[role=dialog] [role=tab]')) {
@@ -85,7 +85,7 @@ await suite('m1', {
     note('windows: ' + (await app.titles()).filter(title => title.includes('RzWeb')).join(' | '));
     const open = (await app.targets()).length;
     await app.page.press('Close');
-    await app.page.run(() => window.kit.command('Licenses'));
+    await app.page.command('Licenses');
     await until(async () => (await app.targets()).length === open + 1, 'the window of the menu item');
     await later(1000);
     expect(!(await app.dialogs()).length, 'the menu item also offers a download');

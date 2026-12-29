@@ -26,7 +26,7 @@ await suite('m4', {
     const app = await start(await place(await freshFolder()));
     await app.ready();
     await app.page.kit();
-    await app.page.run(() => window.kit.command('Licenses'));
+    await app.page.command('Licenses');
     const page = await app.attach(({ url }) => url.endsWith('/licenses.txt'), 'the licenses');
     await page.waitFor(() => document.body.innerText.includes('RUST CRATES'), 'the whole text');
     const text = await page.text();

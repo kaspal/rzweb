@@ -169,7 +169,7 @@ await suite('m3', {
     await resume(second.page, 'big.elf');
     await second.page.kit();
     for (const [command, name] of [['Save binary', 'copy.elf'], ['Save project', 'copy.rzwebprj']]) {
-      await second.page.run(command => window.kit.command(command), command);
+      await second.page.command(command);
       await second.dialog('Save as', 40000);
       const target = path.join(folder, name);
       await second.answer(1, target);

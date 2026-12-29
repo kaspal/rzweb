@@ -103,6 +103,15 @@ export class Page {
     await this.run(`() => { ${source.replace(/^export /gm, '')}\n window.kit = { ${names.join(', ')} }; }`);
   }
 
+  // A menu closes when its window loses the focus, which another test's window can cause. Then once more.
+  async command(name) {
+    for (let left = 3; ; left--) {
+      try { return await this.run(name => window.kit.command(name), name); } catch (error) {
+        if (!left || !/no .+ menu/.test(error.message)) throw error;
+      }
+    }
+  }
+
   waitFor(code, what, limit, ...args) {
     return until(() => this.run(code, ...args), what, limit);
   }
