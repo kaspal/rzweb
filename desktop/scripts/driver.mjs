@@ -188,6 +188,11 @@ export class App {
   // The same as a click on the X of the window.
   closeWindow(title) { return this.#dialogs('-Action', 'close', '-File', title); }
 
+  // Private bytes of the shell alone, without WebView2's processes.
+  shellMemory() {
+    return Number(execFileSync('powershell', ['-NoProfile', '-Command', `(Get-Process -Id ${this.process.pid}).PrivateMemorySize64`], { encoding: 'utf8' }));
+  }
+
   // Ends only the program that this test started, with its own child processes.
   async stop() {
     this.page?.close();

@@ -26,7 +26,8 @@ public static class Native {
     return found;
   }
   public static void Write(long window, string text) { SendMessage((IntPtr)window, 12, IntPtr.Zero, text); }
-  public static void Click(long window) { PostMessage((IntPtr)window, 0xF5, IntPtr.Zero, IntPtr.Zero); }
+  // As the button itself tells its dialog. A simulated click only works in the active window.
+  public static void Click(IntPtr dialog, int button, long window) { PostMessage(dialog, 0x111, (IntPtr)button, (IntPtr)window); }
   public static void Close(IntPtr window) { PostMessage(window, 0x10, IntPtr.Zero, IntPtr.Zero); }
 }
 '@
@@ -38,7 +39,9 @@ foreach ($dialog in [Native]::Of($OfProcess, '#32770')) {
   $inside = [Native]::Inside($dialog)
   if ($Action -eq 'answer') {
     if ($File) { $inside | Where-Object { $_[1] -eq 'Edit' -and $_[2] -eq '1001' } | Select-Object -First 1 | ForEach-Object { [Native]::Write([long]$_[0], $File) } }
-    $inside | Where-Object { $_[1] -eq 'Button' -and $_[2] -eq "$Button" } | Select-Object -First 1 | ForEach-Object { [Native]::Click([long]$_[0]) }
+    # A message with only an OK button gives it the number of Cancel.
+    $buttons = @($inside | Where-Object { $_[1] -eq 'Button' })
+    $buttons | Where-Object { $buttons.Count -eq 1 -or $_[2] -eq "$Button" } | Select-Object -First 1 | ForEach-Object { [Native]::Click($dialog, [int]$_[2], [long]$_[0]) }
   }
   $dialogs += @{ title = [Native]::Text($dialog)
     text = (@($inside | Where-Object { $_[1] -eq 'Static' -and $_[3] } | ForEach-Object { $_[3] }) -join ' ')
