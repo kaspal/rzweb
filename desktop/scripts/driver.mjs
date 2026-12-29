@@ -40,7 +40,8 @@ export async function freshFolder(name = 'plain') {
   return folder;
 }
 
-export const releaseExe = path.join(desktop, 'target', 'release', 'rzweb-desktop.exe');
+// RZWEB_EXE names the exact file to test.
+export const releaseExe = process.env.RZWEB_EXE || path.join(desktop, 'target', 'release', 'rzweb-desktop.exe');
 
 // A folder of its own, with only the program and the portable marker, so tests never touch the user's data.
 export async function place(folder, { exe = releaseExe, portable = true } = {}) {
@@ -126,13 +127,13 @@ export class Page {
 }
 
 export class App {
-  static async start(program, { args = [], network = false, data, env = {}, page = true } = {}) {
+  static async start(program, { args = [], network = false, flags: more = [], data, env = {}, page = true } = {}) {
     const app = new App();
     app.program = program;
     app.data = data ?? path.join(path.dirname(program), 'RzWebDesktop-data');
     app.portFile = path.join(app.data, 'EBWebView', 'DevToolsActivePort');
     await fs.rm(app.portFile, { force: true });
-    const flags = ['--remote-debugging-port=0', ...network ? [] : offline].join(' ');
+    const flags = ['--remote-debugging-port=0', ...network ? [] : offline, ...more].join(' ');
     app.started = performance.now();
     app.process = spawn(program, args, {
       cwd: path.dirname(program), stdio: 'ignore',

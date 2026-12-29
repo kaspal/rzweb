@@ -2,6 +2,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { appDir, distDir, engineDir, mib, repo, run } from './common.mjs';
+import { completeLicenses } from './licenses.mjs';
 
 run(process.execPath, ['scripts/build-offline.mjs'], {
   env: { ...process.env, RZWEB_WASM_DIR: engineDir, RZWEB_DIST: distDir, VITE_RZWEB_DESKTOP: '1' },
@@ -22,6 +23,7 @@ for (const tag of [/\s*<script defer src="\/register-offline\.js"><\/script>/, /
   html = html.replace(tag, '');
 }
 await fs.writeFile(index, html);
+console.log(`Licenses of ${await completeLicenses(path.join(appDir, 'licenses.txt'))} Rust crates added`);
 
 let files = 0, bytes = 0;
 for (const entry of await fs.readdir(appDir, { recursive: true, withFileTypes: true })) {

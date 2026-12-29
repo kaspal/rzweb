@@ -1,0 +1,61 @@
+// M4: node desktop/scripts/test-m4.mjs [name ...]
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { desktop } from './common.mjs';
+import { expect, freshFolder, later, place, suite, until } from './driver.mjs';
+import { decompile, openFunction, openSample } from './work.mjs';
+
+const { version } = JSON.parse(readFileSync(path.join(desktop, 'tauri.conf.json'), 'utf8'));
+
+await suite('m4', {
+  async version({ note }) {
+    const program = await place(await freshFolder());
+    const read = `$v = (Get-Item -LiteralPath '${program.replaceAll("'", "''")}').VersionInfo; "$($v.ProductName) | $($v.ProductVersion) | $($v.FileVersion)"`;
+    const shown = execFileSync('powershell', ['-NoProfile', '-Command', read], { encoding: 'utf8' }).trim();
+    expect(shown === `RzWeb Desktop | ${version} | ${version}`, shown);
+    for (const file of ['Cargo.toml', 'page/Cargo.toml']) {
+      expect(readFileSync(path.join(desktop, file), 'utf8').includes(`\nversion = "${version}"`), file + ' has another version');
+    }
+    note('Windows shows ' + shown);
+  },
+
+  async licenses({ start, note }) {
+    const app = await start(await place(await freshFolder()));
+    await app.ready();
+    await app.page.kit();
+    await app.page.run(() => window.kit.command('Licenses'));
+    const page = await app.attach(({ url }) => url.endsWith('/licenses.txt'), 'the licenses');
+    await page.waitFor(() => document.body.innerText.includes('RUST CRATES'), 'the whole text');
+    const text = await page.text();
+    for (const words of [`RzWeb Desktop ${version}`, 'commit ', 'THE PAGE', 'react 19', 'GNU GENERAL PUBLIC LICENSE', 'tauri 2.13.1', 'Mozilla Public License']) {
+      expect(text.includes(words), 'the list lacks ' + words);
+    }
+    await page.screenshot('m4', 'licenses');
+    note(text.split('\n').filter(line => /commit/.test(line)).map(line => line.trim()).join(' | '));
+  },
+
+  // Records every address that the page and WebView2 ask for while someone works with the sample.
+  async network({ start, note }) {
+    const folder = await freshFolder();
+    const log = path.join(folder, 'net.json');
+    const app = await start(await place(folder), { network: true, flags: [`--log-net-log="${log}"`] });
+    await app.ready();
+    await app.page.kit();
+    await openSample(app.page);
+    await openFunction(app.page, 'main');
+    await decompile(app.page, 'pdg');
+    await later(5000);
+    await app.closeWindow('harbour');
+    await Promise.race([app.exited, later(10000)]);
+    const text = await until(async () => {
+      const text = await fs.readFile(log, 'utf8');
+      return text.trimEnd().endsWith('}') && text;
+    }, 'the network log');
+    const asked = [...new Set([...text.matchAll(/"url":"(\w+:\/\/[^/"]+)/g)].map(([, address]) => address))].sort();
+    note('asked for: ' + (asked.join(', ') || 'nothing'));
+    const own = asked.filter(address => !/^\w+:\/\/(tauri\.localhost|127\.0\.0\.1(:\d+)?|([\w-]+\.)*(microsoft|msedge|bing|windows|azureedge|live|msftncsi)\.(com|net))$/.test(address) && !/^(chrome|edge|data|blob)/.test(address));
+    expect(!own.length, 'the page asked for ' + own);
+  },
+});
