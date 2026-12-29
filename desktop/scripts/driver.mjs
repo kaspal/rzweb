@@ -80,6 +80,8 @@ export class Page {
 
   send(method, params = {}) {
     return new Promise((resolve, reject) => {
+      // Sending on a closed connection would wait for ever.
+      if (this.#socket.readyState !== WebSocket.OPEN) return void reject(new Error('The page is closed.'));
       const id = this.#next++;
       this.#waiting.set(id, { resolve, reject });
       this.#socket.send(JSON.stringify({ id, method, params }));

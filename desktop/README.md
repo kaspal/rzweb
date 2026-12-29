@@ -30,7 +30,7 @@ Projects are saved as you work, in `%LOCALAPPDATA%\io.github.rzweb-desktop`. The
 
 ## Network
 
-The program sends nothing by itself: it has no telemetry and no update check. It connects when you ask for it, such as for debug symbols or the AI assistant with your own key. The WebView2 Runtime is a part of Windows that Microsoft updates and that follows the privacy settings of Windows.
+The program sends nothing by itself: it has no telemetry and no update check. It connects when you ask for it, such as for debug symbols or the AI assistant with your own key. The background requests of the WebView2 Runtime to Microsoft are switched off, too. Windows itself keeps the runtime up to date.
 
 ## Known limits
 

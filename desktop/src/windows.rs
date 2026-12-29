@@ -20,6 +20,10 @@ use crate::{launch::Launch, messages};
 /// The folder of WebView2's data, the same for every window.
 pub struct DataFolder(pub PathBuf);
 
+/// The first is what Tauri sets by itself, which this replaces. The second keeps the WebView2 Runtime from
+/// asking Microsoft's configuration services on every start. Connections of the page are not affected.
+const BROWSER: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-background-networking";
+
 type Builder<'a> = WebviewWindowBuilder<'a, Wry, AppHandle>;
 
 /// The app's own address. Frozen: projects are stored under it.
@@ -41,6 +45,7 @@ fn builder<'a>(app: &'a AppHandle, kind: &str, address: WebviewUrl) -> Builder<'
     WebviewWindowBuilder::new(app, label, address)
         .title(messages::NAME)
         .data_directory(app.state::<DataFolder>().0.clone())
+        .additional_browser_args(BROWSER)
         .disable_drag_drop_handler()
         .zoom_hotkeys_enabled(true)
         .on_navigation(|address| {

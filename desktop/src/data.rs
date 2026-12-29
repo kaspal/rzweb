@@ -31,11 +31,8 @@ impl Data {
         std::fs::remove_file(probe)
     }
 
-    /// The name under which a second launch finds the first. Each portable folder is an app of its own.
+    /// The name under which a second launch finds the first. Each data folder is an app of its own.
     pub fn instance(&self, identifier: &str) -> String {
-        if !self.portable {
-            return identifier.into();
-        }
         // FNV-1a, which stays the same in every build.
         let path = self.folder.to_string_lossy().to_lowercase();
         let hash = path.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
@@ -57,12 +54,13 @@ mod tests {
 
         let usual = locate(&beside, local, "an.app");
         assert_eq!(usual.folder, local.join("an.app"));
-        assert_eq!(usual.instance("an.app"), "an.app");
 
         std::fs::write(beside.join(MARKER), "").unwrap();
         let portable = locate(&beside, local, "an.app");
         assert_eq!(portable.folder, beside.join(PORTABLE_FOLDER));
-        assert_ne!(portable.instance("an.app"), "an.app");
+        assert_ne!(portable.instance("an.app"), usual.instance("an.app"));
+        let same = locate(&beside.join("elsewhere"), Path::new("C:/LOCAL"), "an.app");
+        assert_eq!(same.instance("an.app"), usual.instance("an.app"));
         portable.prepare().unwrap();
         assert_eq!(std::fs::read_dir(&portable.folder).unwrap().count(), 0);
         std::fs::remove_dir_all(&beside).unwrap();

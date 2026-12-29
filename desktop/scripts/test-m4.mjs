@@ -46,7 +46,8 @@ await suite('m4', {
     await openSample(app.page);
     await openFunction(app.page, 'main');
     await decompile(app.page, 'pdg');
-    await later(5000);
+    // WebView2's own requests come some seconds after the start.
+    await later(15000);
     await app.closeWindow('harbour');
     await Promise.race([app.exited, later(10000)]);
     const text = await until(async () => {
@@ -55,7 +56,7 @@ await suite('m4', {
     }, 'the network log');
     const asked = [...new Set([...text.matchAll(/"url":"(\w+:\/\/[^/"]+)/g)].map(([, address]) => address))].sort();
     note('asked for: ' + (asked.join(', ') || 'nothing'));
-    const own = asked.filter(address => !/^\w+:\/\/(tauri\.localhost|127\.0\.0\.1(:\d+)?|([\w-]+\.)*(microsoft|msedge|bing|windows|azureedge|live|msftncsi)\.(com|net))$/.test(address) && !/^(chrome|edge|data|blob)/.test(address));
-    expect(!own.length, 'the page asked for ' + own);
+    const outside = asked.filter(address => address !== 'http://tauri.localhost' && !/^(chrome|edge|data|blob)/.test(address));
+    expect(asked.length && !outside.length, 'connections to ' + outside);
   },
 });
